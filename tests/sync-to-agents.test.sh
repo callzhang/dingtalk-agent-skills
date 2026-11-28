@@ -94,6 +94,7 @@ bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --bra
 assert_file_contains "${dest_dir}/existing-skill/scripts/local-only.sh" "local helper edit"
 assert_file_contains "${dest_dir}/existing-skill/README.md" "remote readme"
 
+export STARDUST_SKILLS_RETIRED_DIR="${tmpdir}/retired"
 # A retired skill: a sync that fails on a conflict leaves it in place; a successful one moves it aside, local
 # edits included.
 mkdir -p "${work_dir}/skills/old-skill"
@@ -110,7 +111,7 @@ git -C "${work_dir}" commit -m "Retire old skill" >/dev/null
 git -C "${work_dir}" push origin main >/dev/null
 bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --branch main >/dev/null
 assert_missing "${dest_dir}/old-skill"
-cat "$(dirname "${dest_dir}")"/retired-skills/old-skill-*/SKILL.md | grep -qx 'local edit of old skill'
+cat "${STARDUST_SKILLS_RETIRED_DIR}"/old-skill-*/SKILL.md | grep -qx 'local edit of old skill'
 mkdir -p "${dest_dir}/old-skill"
 
 printf 'local conflicting edit\n' > "${dest_dir}/existing-skill/SKILL.md"
