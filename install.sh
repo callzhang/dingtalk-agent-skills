@@ -198,27 +198,6 @@ for skill in "${ROOT}"/skills/*; do
   echo "installed ${name}"
 done
 
-
 if [ "${DAILY_SYNC}" -eq 1 ]; then
   install_daily_sync
-fi
-
-# A retired skill is no longer in skills/, so nothing else would take the installed copy out of use.  It is
-# moved aside, not deleted: it may hold local edits or output files.  The archive is outside any skills
-# directory or git checkout.  This runs last, so a run that fails anywhere moves nothing.
-if [ -f "${ROOT}/retired-skills.txt" ]; then
-  archive="${STARDUST_SKILLS_RETIRED_DIR:-${XDG_STATE_HOME:-${HOME}/.local/state}/stardust-skills/retired}"
-  dest_real="$(cd "${DEST}" && pwd -P)"
-  while read -r name; do
-    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
-    [ -d "${DEST}/${name}" ] || continue
-    mkdir -p "${archive}"
-    chmod 700 "${archive}"
-    case "$(cd "${archive}" && pwd -P)/" in
-      "${dest_real}/"*) echo "retired skill ${name}: ${archive} is inside ${DEST}; not moved" >&2; exit 1 ;;
-    esac
-    aside="${archive}/${name}-$(date +%Y%m%d%H%M%S)"
-    mv -- "${DEST}/${name}" "${aside}"
-    echo "retired skill ${name}: installed copy moved to ${aside}"
-  done < "${ROOT}/retired-skills.txt"
 fi

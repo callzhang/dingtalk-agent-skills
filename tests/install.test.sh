@@ -40,27 +40,10 @@ agents_home="${tmpdir}/agents-home"
 launch_agents_dir="${tmpdir}/LaunchAgents"
 plist_path="${launch_agents_dir}/com.stardust.skills.daily-sync.plist"
 
-export STARDUST_SKILLS_RETIRED_DIR="${tmpdir}/retired"
-# An earlier install of a retired skill is moved aside.
-mkdir -p "${dest_dir}/stardust-tts"
-echo old > "${dest_dir}/stardust-tts/SKILL.md"
-
 bash "${SCRIPT}" --dest "${dest_dir}"
 
 assert_exists "${dest_dir}/stardust-interview/SKILL.md"
 assert_missing "${dest_dir}/stardust-tts"
-# ...and moved aside with its files, not deleted.
-ls "${tmpdir}"/retired/stardust-tts-*/SKILL.md >/dev/null
-# A run that fails in a later step leaves the retired skill where it is.
-mkdir -p "${dest_dir}/stardust-tts"
-echo old > "${dest_dir}/stardust-tts/SKILL.md"
-echo not-a-directory > "${tmpdir}/blocked"
-if STARDUST_SKILLS_SKIP_LAUNCHCTL=1 STARDUST_SKILLS_LAUNCH_AGENTS_DIR="${tmpdir}/blocked/x" bash "${SCRIPT}" --dest "${dest_dir}" --daily-sync >/dev/null 2>&1; then
-  echo "expected the install with an unwritable LaunchAgents directory to fail" >&2
-  exit 1
-fi
-[ -f "${dest_dir}/stardust-tts/SKILL.md" ] || { echo "a failed install must not move a retired skill" >&2; exit 1; }
-rm -rf "${dest_dir}/stardust-tts"
 assert_exists "${dest_dir}/ai-services/SKILL.md"
 assert_exists "${dest_dir}/ai-services/scripts/ai_services.py"
 assert_missing "${dest_dir}/mcp"

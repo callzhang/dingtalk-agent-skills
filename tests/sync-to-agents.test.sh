@@ -94,26 +94,6 @@ bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --bra
 assert_file_contains "${dest_dir}/existing-skill/scripts/local-only.sh" "local helper edit"
 assert_file_contains "${dest_dir}/existing-skill/README.md" "remote readme"
 
-export STARDUST_SKILLS_RETIRED_DIR="${tmpdir}/retired"
-# A retired skill: a sync that fails on a conflict leaves it in place; a successful one moves it aside, local
-# edits included.
-mkdir -p "${work_dir}/skills/old-skill"
-printf 'old skill body\n' > "${work_dir}/skills/old-skill/SKILL.md"
-git -C "${work_dir}" add skills/old-skill
-git -C "${work_dir}" commit -m "Add old skill" >/dev/null
-git -C "${work_dir}" push origin main >/dev/null
-bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --branch main >/dev/null
-printf 'local edit of old skill\n' > "${dest_dir}/old-skill/SKILL.md"
-git -C "${work_dir}" rm -rq skills/old-skill
-printf 'old-skill\n' > "${work_dir}/retired-skills.txt"
-git -C "${work_dir}" add retired-skills.txt
-git -C "${work_dir}" commit -m "Retire old skill" >/dev/null
-git -C "${work_dir}" push origin main >/dev/null
-bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --branch main >/dev/null
-assert_missing "${dest_dir}/old-skill"
-cat "${STARDUST_SKILLS_RETIRED_DIR}"/old-skill-*/SKILL.md | grep -qx 'local edit of old skill'
-mkdir -p "${dest_dir}/old-skill"
-
 printf 'local conflicting edit\n' > "${dest_dir}/existing-skill/SKILL.md"
 printf 'remote conflicting edit\n' > "${work_dir}/skills/existing-skill/SKILL.md"
 git -C "${work_dir}" add skills/existing-skill/SKILL.md
@@ -124,7 +104,6 @@ if bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --
   echo "expected sync to fail when local and remote edit the same skill file" >&2
   exit 1
 fi
-[ -d "${dest_dir}/old-skill" ] || { echo "a failed sync must not move a retired skill" >&2; exit 1; }
 
 timeout_remote_dir="${tmpdir}/timeout-remote.git"
 timeout_seed_dir="${tmpdir}/timeout-seed"

@@ -1,2 +1,0 @@
-# Skills that no longer exist. install.sh and sync-to-agents.sh move installed copies aside.
-stardust-tts

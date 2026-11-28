@@ -194,8 +194,6 @@ for repo_skill in "${merge_dir}"/skills/* "${REPO}"/skills/*; do
   name="$(basename "${repo_skill}")"
   dest_skill="${DEST}/${name}"
   [ -d "${dest_skill}" ] || continue
-  # Local edits to a retired skill must not conflict with its removal.
-  grep -qxF -- "${name}" "${REPO}/retired-skills.txt" 2>/dev/null && continue
 
   sync_filtered "${dest_skill}" "${merge_dir}/skills/${name}"
 done
@@ -240,25 +238,4 @@ if [ "${updated}" -eq 0 ]; then
   exit 1
 fi
 
-
 printf 'repo=%s\ncommit=%s\n' "${REPO}" "$(git -C "${REPO}" rev-parse "${BRANCH}")" > "${STATE_FILE}"
-
-# A retired skill is no longer in skills/, so nothing else would take the installed copy out of use.  It is
-# moved aside, not deleted: it may hold local edits or output files.  The archive is outside any skills
-# directory or git checkout.  This runs last, so a run that fails anywhere moves nothing.
-if [ -f "${REPO}/retired-skills.txt" ]; then
-  archive="${STARDUST_SKILLS_RETIRED_DIR:-${XDG_STATE_HOME:-${HOME}/.local/state}/stardust-skills/retired}"
-  dest_real="$(cd "${DEST}" && pwd -P)"
-  while read -r name; do
-    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
-    [ -d "${DEST}/${name}" ] || continue
-    mkdir -p "${archive}"
-    chmod 700 "${archive}"
-    case "$(cd "${archive}" && pwd -P)/" in
-      "${dest_real}/"*) echo "retired skill ${name}: ${archive} is inside ${DEST}; not moved" >&2; exit 1 ;;
-    esac
-    aside="${archive}/${name}-$(date +%Y%m%d%H%M%S)"
-    mv -- "${DEST}/${name}" "${aside}"
-    echo "retired skill ${name}: installed copy moved to ${aside}"
-  done < "${REPO}/retired-skills.txt"
-fi
