@@ -194,6 +194,10 @@ for repo_skill in "${merge_dir}"/skills/* "${REPO}"/skills/*; do
   name="$(basename "${repo_skill}")"
   dest_skill="${DEST}/${name}"
   [ -d "${dest_skill}" ] || continue
+  # stardust-tts was retired: merging local edits to it would conflict with the removal and stop every other
+  # skill from updating, so its installed copy is left alone.  Only this one: for a renamed skill the merge is
+  # what carries local edits to the new directory.
+  [ "${name}" = "stardust-tts" ] && [ ! -d "${REPO}/skills/${name}" ] && continue
 
   sync_filtered "${dest_skill}" "${merge_dir}/skills/${name}"
 done

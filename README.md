@@ -36,7 +36,6 @@
 | `startask-io-contract-audit` | 在 Startask/Stardust 导入、预标、导出、回流或交付前，核对客户规格、真实样例、operator/schema、平台记录、适配代码和校验器，输出字段契约矩阵、冲突归属和 G0-G6 就绪结论。 |
 | `stardust-interview` | 星尘候选人面试工作流：读取小青候选人材料和岗位画像，按需结合 DWS AI 听记，按 Derek 的证据链标准准备面试建议、结构化面评，并在确认后 dry run + 提交小青面评。 |
 | `stardust-sre` | 为星尘 Web/API/worker 服务生成生产部署包、发布门禁、Kubernetes/Docker 模板、变更单和域名申请材料，并执行部署前安全与运维基线检查。 |
-| `stardust-tts` | 调用 Stardust 对外 Qwen3-TTS CustomVoice 服务，把文本生成 MP3；支持 9 个预设音色和自然语言风格指令，并在本地校验音色、长度和文件格式。 |
 | `task-management` | 从本机 CEO agent service 只读查询内部项目、TODO、负责人、截止日期、阻塞项和跟进上下文；不通过该 skill 创建或修改任务。 |
 | `transcribe` | 使用 OpenAI 转写模型把音频/视频转成文本，按需支持说话人区分和已知说话人参考音频。 |
 | `veyra-timesheet` | 把一段时间的真实活动核对并补齐到 Veyra 睿策工时系统：采集钉钉侧证据（日程、消息、听记、日志）并与已填记录对账，逐日推断项目归属，小时数以数值·依据·置信度形式提案，经用户确认后写入。支持请假与加班，仅 macOS。 |
@@ -58,6 +57,10 @@
 - 你希望对内部系统做源码级安全审计，并沉淀可复查的风险证据和整改验收标准。
 - 你希望 AI 生成或改造的内部管理系统遵循统一的技术栈、工程设计、目录边界、数据库迁移、部署脚本和生产就绪门禁。
 - 你已经有可用的业务工具授权，例如 `dws`、官方 `sharecrm` CLI 登录会话、`xiaoqing_interview` MCP、浏览器登录态或本地开放平台配置。
+
+## 已下线的 skill
+
+- `stardust-tts`（2026-11-28 下线，端点 `tts-api.preseen.ai` 已删除）：语音合成改用 `ai-services` 的 `tts` 命令。安装和同步脚本不会删除本机旧副本，请自行把 `~/.agents/skills/stardust-tts` 移出技能目录。如果你改过本机的这份副本，请在下一次同步之前移出（升级后的第一次自动同步运行的还是旧脚本，会因冲突中止）。已经中止过的：移出后重跑同步即可。例外是 `~/.agents/skills/.stardust-skills-sync-state` 不存在时（从未成功同步过），要先把升级前的提交写进去再重跑，否则旧内容会被当成本机修改：`echo "commit=$(git -C <仓库目录> rev-parse 'HEAD@{1}')" > ~/.agents/skills/.stardust-skills-sync-state`。
 
 ## 安装
 
@@ -257,7 +260,6 @@ CLI 登录会话保留在使用者本机，不由安装脚本复制，也不得�
 | `startask-io-contract-audit` | 默认不需要开放平台 key。若需要读取 Startask/Stardust 平台记录、operator/schema、真实样例、适配代码或校验器，应使用用户授权的仓库、平台、样例目录或指定工具；不得提交客户敏感数据、签名 URL、平台凭证、私有对象定位或未脱敏样例。 |
 | `stardust-interview` | 需要可用的 `xiaoqing_interview` MCP OAuth 授权；读取 AI 听记时还需要可用的 `dws minutes` 授权。 |
 | `stardust-sre` | 默认不需要业务系统凭证。它读取用户授权范围内的仓库源码、部署配置和需求材料；生成的发布包、变更单、域名申请和安全检查结果仍需按生产变更流程确认后执行。 |
-| `stardust-tts` | 需要可访问 `https://tts-api.preseen.ai/v1/audio/speech`。员工端必须通过公司邮箱 (`@stardust.ai`) 完成 Cloudflare Access 登录（OTP + PKCE）；工作负载端使用成对配置的 `CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET`。公开仓库不保存任何凭据；文本和风格指令只用于当前合成请求。 |
 | `task-management` | 不需要开放平台 key。需要本机已运行的 CEO agent service 审计 Web API；该 skill 只读查询服务数据库中的任务上下文，不创建或修改任务。 |
 | `transcribe` | 需要本机环境变量 `OPENAI_API_KEY`。仓库不保存 OpenAI API key；音视频文件只在用户指定任务中读取并发送给 OpenAI 转写接口。 |
 | `veyra-timesheet` | 不需要开放平台 key。需要已登录的 `dws`，以及 opencli daemon + Browser Bridge 扩展（Chrome Web Store 安装），且挂扩展的 Chrome profile 已登录 Veyra。首次使用跑 skill 的 init 引导安装；登录态全部留在本机，不进仓库。 |
@@ -301,7 +303,6 @@ CLI 登录会话保留在使用者本机，不由安装脚本复制，也不得�
 │   ├── startask-io-contract-audit/
 │   ├── stardust-interview/
 │   ├── stardust-sre/
-│   ├── stardust-tts/
 │   ├── task-management/
 │   ├── transcribe/
 │   ├── veyra-timesheet/
