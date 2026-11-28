@@ -175,20 +175,6 @@ if [ -d "${ROOT}/lib" ]; then
   echo "installed shared lib -> ${AGENTS_HOME}/lib"
 fi
 
-# A retired skill is no longer in skills/, so nothing else would take the installed copy out of use.  It is
-# moved aside, not deleted: it may hold local edits or output files.
-if [ -f "${ROOT}/retired-skills.txt" ]; then
-  while read -r name; do
-    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
-    if [ -d "${DEST}/${name}" ]; then
-      aside="$(dirname "${DEST}")/retired-skills/${name}-$(date +%Y%m%d%H%M%S)"
-      mkdir -p "$(dirname "${aside}")"
-      mv -- "${DEST}/${name}" "${aside}"
-      echo "retired skill ${name}: installed copy moved to ${aside}"
-    fi
-  done < "${ROOT}/retired-skills.txt"
-fi
-
 for skill in "${ROOT}"/skills/*; do
   [ -d "${skill}" ] || continue
   name="$(basename "${skill}")"
@@ -211,6 +197,22 @@ for skill in "${ROOT}"/skills/*; do
     "${skill}/" "${DEST}/${name}/"
   echo "installed ${name}"
 done
+
+# Only now that every skill was installed: a failed install moves nothing.
+# A retired skill is no longer in skills/, so nothing else would take the installed copy out of use.  It is
+# moved aside, not deleted: it may hold local edits or output files.
+if [ -f "${ROOT}/retired-skills.txt" ]; then
+  while read -r name; do
+    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
+    if [ -d "${DEST}/${name}" ]; then
+      # Resolved first: with --dest ".", dirname would put the copy back inside the skills tree.
+      aside="$(dirname "$(cd "${DEST}" && pwd -P)")/retired-skills/${name}-$(date +%Y%m%d%H%M%S)"
+      mkdir -p "$(dirname "${aside}")"
+      mv -- "${DEST}/${name}" "${aside}"
+      echo "retired skill ${name}: installed copy moved to ${aside}"
+    fi
+  done < "${ROOT}/retired-skills.txt"
+fi
 
 if [ "${DAILY_SYNC}" -eq 1 ]; then
   install_daily_sync

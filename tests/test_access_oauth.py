@@ -198,6 +198,8 @@ class SharedAcrossSkillsTests(unittest.TestCase):
                 "base_url", inspect.signature(fn).parameters, f"{fn.__name__}"
             )
 
+    @patch.object(access, "discover", lambda base_url: {"token_endpoint": "t", "resource": "r"})
+    @patch.object(access, "_refresh", lambda *a, **k: {"access_token": "a"})
     def test_two_services_keep_separate_credentials_in_one_file(self):
         tts = "https://tts-api.preseen.ai/v1"
         ocr = "https://ocr-api.preseen.ai/v1"
@@ -209,6 +211,8 @@ class SharedAcrossSkillsTests(unittest.TestCase):
         self.assertEqual("t", access.load_record(access._origin(tts))["client_id"])
         self.assertEqual("o", access.load_record(access._origin(ocr))["client_id"])
 
+    @patch.object(access, "discover", lambda base_url: {"token_endpoint": "t", "resource": "r"})
+    @patch.object(access, "_refresh", lambda *a, **k: {"access_token": "a"})
     def test_signing_out_of_one_service_leaves_the_other_signed_in(self):
         tts = "https://tts-api.preseen.ai/v1"
         ocr = "https://ocr-api.preseen.ai/v1"

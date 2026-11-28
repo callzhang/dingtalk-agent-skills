@@ -247,7 +247,8 @@ if [ -f "${REPO}/retired-skills.txt" ]; then
   while read -r name; do
     case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
     if [ -d "${DEST}/${name}" ]; then
-      aside="$(dirname "${DEST}")/retired-skills/${name}-$(date +%Y%m%d%H%M%S)"
+      # Resolved first: with --dest ".", dirname would put the copy back inside the skills tree.
+      aside="$(dirname "$(cd "${DEST}" && pwd -P)")/retired-skills/${name}-$(date +%Y%m%d%H%M%S)"
       mkdir -p "$(dirname "${aside}")"
       mv -- "${DEST}/${name}" "${aside}"
       echo "retired skill ${name}: installed copy moved to ${aside}"
