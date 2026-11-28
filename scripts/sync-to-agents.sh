@@ -194,6 +194,9 @@ for repo_skill in "${merge_dir}"/skills/* "${REPO}"/skills/*; do
   name="$(basename "${repo_skill}")"
   dest_skill="${DEST}/${name}"
   [ -d "${dest_skill}" ] || continue
+  # A skill removed upstream keeps its installed copy.  Merging local edits to it would conflict with the
+  # removal and stop every other skill from updating.
+  [ -d "${REPO}/skills/${name}" ] || continue
 
   sync_filtered "${dest_skill}" "${merge_dir}/skills/${name}"
 done

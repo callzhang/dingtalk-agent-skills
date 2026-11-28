@@ -94,6 +94,20 @@ bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --bra
 assert_file_contains "${dest_dir}/existing-skill/scripts/local-only.sh" "local helper edit"
 assert_file_contains "${dest_dir}/existing-skill/README.md" "remote readme"
 
+# A skill removed upstream, edited locally: the sync succeeds and the local copy stays.
+mkdir -p "${work_dir}/skills/old-skill"
+printf 'old skill body\n' > "${work_dir}/skills/old-skill/SKILL.md"
+git -C "${work_dir}" add skills/old-skill
+git -C "${work_dir}" commit -m "Add old skill" >/dev/null
+git -C "${work_dir}" push origin main >/dev/null
+bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --branch main >/dev/null
+printf 'local edit of old skill\n' > "${dest_dir}/old-skill/SKILL.md"
+git -C "${work_dir}" rm -rq skills/old-skill
+git -C "${work_dir}" commit -m "Remove old skill" >/dev/null
+git -C "${work_dir}" push origin main >/dev/null
+bash "${SCRIPT}" --repo "${repo_dir}" --dest "${dest_dir}" --remote origin --branch main >/dev/null
+assert_file_contains "${dest_dir}/old-skill/SKILL.md" "local edit of old skill"
+
 printf 'local conflicting edit\n' > "${dest_dir}/existing-skill/SKILL.md"
 printf 'remote conflicting edit\n' > "${work_dir}/skills/existing-skill/SKILL.md"
 git -C "${work_dir}" add skills/existing-skill/SKILL.md

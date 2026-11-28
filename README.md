@@ -58,6 +58,10 @@
 - 你希望 AI 生成或改造的内部管理系统遵循统一的技术栈、工程设计、目录边界、数据库迁移、部署脚本和生产就绪门禁。
 - 你已经有可用的业务工具授权，例如 `dws`、官方 `sharecrm` CLI 登录会话、`xiaoqing_interview` MCP、浏览器登录态或本地开放平台配置。
 
+## 已下线的 skill
+
+- `stardust-tts`（2026-11-28 下线，端点 `tts-api.preseen.ai` 已删除）：语音合成改用 `ai-services` 的 `tts` 命令。安装和同步脚本不会删除本机旧副本，请自行把 `~/.agents/skills/stardust-tts` 移出技能目录。
+
 ## 安装
 
 克隆仓库后运行：
