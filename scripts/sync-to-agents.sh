@@ -219,20 +219,6 @@ if ! git -C "${merge_dir}" merge --no-edit remote >/dev/null; then
   exit 1
 fi
 
-# A retired skill is no longer in skills/, so nothing else would take the installed copy out of use.  It is
-# moved aside, not deleted: it may hold local edits or output files.
-if [ -f "${REPO}/retired-skills.txt" ]; then
-  while read -r name; do
-    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
-    if [ -d "${DEST}/${name}" ]; then
-      aside="$(dirname "${DEST}")/retired-skills/${name}-$(date +%Y%m%d%H%M%S)"
-      mkdir -p "$(dirname "${aside}")"
-      mv -- "${DEST}/${name}" "${aside}"
-      echo "retired skill ${name}: installed copy moved to ${aside}"
-    fi
-  done < "${REPO}/retired-skills.txt"
-fi
-
 updated=0
 
 for repo_skill in "${REPO}"/skills/*; do
@@ -252,6 +238,21 @@ done
 if [ "${updated}" -eq 0 ]; then
   echo "no skill directories found under ${REPO}/skills" >&2
   exit 1
+fi
+
+# Only now that every skill was written: a sync that fails partway moves nothing.
+# A retired skill is no longer in skills/, so nothing else would take the installed copy out of use.  It is
+# moved aside, not deleted: it may hold local edits or output files.
+if [ -f "${REPO}/retired-skills.txt" ]; then
+  while read -r name; do
+    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
+    if [ -d "${DEST}/${name}" ]; then
+      aside="$(dirname "${DEST}")/retired-skills/${name}-$(date +%Y%m%d%H%M%S)"
+      mkdir -p "$(dirname "${aside}")"
+      mv -- "${DEST}/${name}" "${aside}"
+      echo "retired skill ${name}: installed copy moved to ${aside}"
+    fi
+  done < "${REPO}/retired-skills.txt"
 fi
 
 printf 'repo=%s\ncommit=%s\n' "${REPO}" "$(git -C "${REPO}" rev-parse "${BRANCH}")" > "${STATE_FILE}"
