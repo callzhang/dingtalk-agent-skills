@@ -60,7 +60,7 @@
 
 ## 已下线的 skill
 
-- `stardust-tts`（2026-11-28 下线，端点 `tts-api.preseen.ai` 已删除）：语音合成改用 `ai-services` 的 `tts` 命令。安装和同步脚本不会删除本机旧副本，请自行把 `~/.agents/skills/stardust-tts` 移出技能目录。如果你改过本机的这份副本，请在下一次同步之前移出（升级后的第一次自动同步运行的还是旧脚本，会因冲突中止）。已经中止过的，移出后不要直接重跑同步，先运行一次 `bash install.sh` 重装全部技能（会覆盖本机对其他技能的修改，有修改请先备份）。
+- `stardust-tts`（2026-11-28 下线，端点 `tts-api.preseen.ai` 已删除）：语音合成改用 `ai-services` 的 `tts` 命令。安装和同步脚本不会删除本机旧副本，请自行把 `~/.agents/skills/stardust-tts` 移出技能目录。如果你改过本机的这份副本，请在下一次同步之前移出（升级后的第一次自动同步运行的还是旧脚本，会因冲突中止）。已经中止过的：移出后重跑同步即可。例外是 `~/.agents/skills/.stardust-skills-sync-state` 不存在时（从未成功同步过），要先把升级前的提交写进去再重跑，否则旧内容会被当成本机修改：`echo "commit=$(git -C <仓库目录> rev-parse 'HEAD@{1}')" > ~/.agents/skills/.stardust-skills-sync-state`。
 
 ## 安装
 
