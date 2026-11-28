@@ -188,6 +188,17 @@ git -C "${merge_dir}" commit -m "base skills" >/dev/null
 
 git -C "${merge_dir}" switch -c local >/dev/null
 
+# A retired skill is no longer in skills/, so nothing else would remove the copy already installed.
+if [ -f "${REPO}/retired-skills.txt" ]; then
+  while read -r name; do
+    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
+    if [ -d "${DEST}/${name}" ]; then
+      rm -rf -- "${DEST}/${name}"
+      echo "removed retired skill ${name}"
+    fi
+  done < "${REPO}/retired-skills.txt"
+fi
+
 for repo_skill in "${merge_dir}"/skills/* "${REPO}"/skills/*; do
   [ -d "${repo_skill}" ] || continue
 

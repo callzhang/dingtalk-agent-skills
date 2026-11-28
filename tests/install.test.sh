@@ -40,11 +40,14 @@ agents_home="${tmpdir}/agents-home"
 launch_agents_dir="${tmpdir}/LaunchAgents"
 plist_path="${launch_agents_dir}/com.stardust.skills.daily-sync.plist"
 
+# An earlier install of a retired skill is removed.
+mkdir -p "${dest_dir}/stardust-tts"
+echo old > "${dest_dir}/stardust-tts/SKILL.md"
+
 bash "${SCRIPT}" --dest "${dest_dir}"
 
 assert_exists "${dest_dir}/stardust-interview/SKILL.md"
-assert_exists "${dest_dir}/stardust-tts/SKILL.md"
-assert_exists "${dest_dir}/stardust-tts/scripts/synthesize.py"
+assert_missing "${dest_dir}/stardust-tts"
 assert_exists "${dest_dir}/ai-services/SKILL.md"
 assert_exists "${dest_dir}/ai-services/scripts/ai_services.py"
 assert_missing "${dest_dir}/mcp"

@@ -175,6 +175,17 @@ if [ -d "${ROOT}/lib" ]; then
   echo "installed shared lib -> ${AGENTS_HOME}/lib"
 fi
 
+# A retired skill is no longer in skills/, so nothing else would remove the copy already installed.
+if [ -f "${ROOT}/retired-skills.txt" ]; then
+  while read -r name; do
+    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
+    if [ -d "${DEST}/${name}" ]; then
+      rm -rf -- "${DEST}/${name}"
+      echo "removed retired skill ${name}"
+    fi
+  done < "${ROOT}/retired-skills.txt"
+fi
+
 for skill in "${ROOT}"/skills/*; do
   [ -d "${skill}" ] || continue
   name="$(basename "${skill}")"
