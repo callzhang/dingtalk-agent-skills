@@ -188,23 +188,14 @@ git -C "${merge_dir}" commit -m "base skills" >/dev/null
 
 git -C "${merge_dir}" switch -c local >/dev/null
 
-# A retired skill is no longer in skills/, so nothing else would remove the copy already installed.
-if [ -f "${REPO}/retired-skills.txt" ]; then
-  while read -r name; do
-    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
-    if [ -d "${DEST}/${name}" ]; then
-      rm -rf -- "${DEST}/${name}"
-      echo "removed retired skill ${name}"
-    fi
-  done < "${REPO}/retired-skills.txt"
-fi
-
 for repo_skill in "${merge_dir}"/skills/* "${REPO}"/skills/*; do
   [ -d "${repo_skill}" ] || continue
 
   name="$(basename "${repo_skill}")"
   dest_skill="${DEST}/${name}"
   [ -d "${dest_skill}" ] || continue
+  # Local edits to a retired skill must not conflict with its removal.
+  grep -qxF -- "${name}" "${REPO}/retired-skills.txt" 2>/dev/null && continue
 
   sync_filtered "${dest_skill}" "${merge_dir}/skills/${name}"
 done
@@ -226,6 +217,20 @@ if ! git -C "${merge_dir}" merge --no-edit remote >/dev/null; then
   echo "local installed skill changes conflict with GitHub skill updates; refusing to sync" >&2
   git -C "${merge_dir}" status --short >&2
   exit 1
+fi
+
+# A retired skill is no longer in skills/, so nothing else would take the installed copy out of use.  It is
+# moved aside, not deleted: it may hold local edits or output files.
+if [ -f "${REPO}/retired-skills.txt" ]; then
+  while read -r name; do
+    case "${name}" in ''|'#'*|*/*|.*) continue ;; esac
+    if [ -d "${DEST}/${name}" ]; then
+      aside="$(dirname "${DEST}")/retired-skills/${name}-$(date +%Y%m%d%H%M%S)"
+      mkdir -p "$(dirname "${aside}")"
+      mv -- "${DEST}/${name}" "${aside}"
+      echo "retired skill ${name}: installed copy moved to ${aside}"
+    fi
+  done < "${REPO}/retired-skills.txt"
 fi
 
 updated=0

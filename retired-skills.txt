@@ -1,2 +1,2 @@
-# Skills that no longer exist. install.sh and sync-to-agents.sh delete their installed copies.
+# Skills that no longer exist. install.sh and sync-to-agents.sh move installed copies aside.
 stardust-tts

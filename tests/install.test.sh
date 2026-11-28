@@ -48,6 +48,8 @@ bash "${SCRIPT}" --dest "${dest_dir}"
 
 assert_exists "${dest_dir}/stardust-interview/SKILL.md"
 assert_missing "${dest_dir}/stardust-tts"
+# ...and moved aside with its files, not deleted.
+ls "${tmpdir}"/retired-skills/stardust-tts-*/SKILL.md >/dev/null
 assert_exists "${dest_dir}/ai-services/SKILL.md"
 assert_exists "${dest_dir}/ai-services/scripts/ai_services.py"
 assert_missing "${dest_dir}/mcp"
